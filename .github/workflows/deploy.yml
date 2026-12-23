@@ -1,13 +1,8 @@
 name: Build search index & deploy to Pages
 
-# Runs on every push to main. Builds the Pagefind search index from the
-# committed HTML, then publishes the whole site to GitHub Pages.
-#
-# ONE-TIME SETUP (once, in the repo on github.com):
-#   Settings -> Pages -> Build and deployment -> Source -> "GitHub Actions"
-# Until that is switched, Pages keeps serving the branch directly and the
-# search page reports that its index is not available yet. Everything else
-# on the site works either way.
+# The old host, kept running until the Cloudflare address is live and the
+# players have it. Then delete this file. Cloudflare deploys on its own from
+# wrangler.jsonc and does not use this workflow.
 
 on:
   push:
@@ -38,21 +33,10 @@ jobs:
         with:
           node-version: 24
 
-      # Player index -> /pagefind/
-      # An explicit glob: the gate, the hub, the search page, the redirect
-      # stubs and everything under _build/ are simply never matched.
-      - name: Build search index
-        run: |
-          npx -y pagefind \
-            --site . \
-            --glob "{unexpected-journeys/journey-*.html,unexpected-journeys/index.html,road-so-far/*.html,quests/*.html,the-embers/*.html,dossiers/*.html,atlas/*.html,armory/*.html,war-intel/*.html}" \
-            --exclude-selectors "[data-pagefind-ignore], nav, footer" \
-            --verbose
-
-      # The build tooling, the DM notes and the maintainer's guide are not part
-      # of the published site. The guide describes where the DM notes live.
-      - name: Drop build tooling, DM notes and the site guide from the artifact
-        run: rm -rf _build _dm SITE-GUIDE.md
+      # The same build Cloudflare runs. It leaves out _dm/, the page builder
+      # and the site guide, and builds the search index.
+      - name: Build the site into dist/
+        run: bash tools/build.sh
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -60,7 +44,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
 
       - name: Deploy to GitHub Pages
         id: deployment

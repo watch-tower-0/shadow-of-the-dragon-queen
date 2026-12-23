@@ -11,7 +11,7 @@ Writes : every .html page, data/standing.js, data/journeys.js,
          data/vocabulary.js
 
 The pages are plain static HTML and are committed. Nothing runs this on
-deploy: the GitHub Action only builds the search index and publishes. Run it
+deploy: tools/build.sh only copies them and builds the search index. Run it
 by hand after editing the data, then commit what changed.
 
 To add a session:
@@ -1050,7 +1050,7 @@ def build_search():
 
 <script type="module">
 // Player-facing search. Uses the Pagefind JS API; the index is generated
-// into /pagefind/ by the deploy Action, so it does not exist in the repo.
+// into /pagefind/ by tools/build.sh, so it does not exist in the repo.
 
 const SCOPE_LABELS = %s;
 
