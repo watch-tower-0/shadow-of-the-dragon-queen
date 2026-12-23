@@ -1,0 +1,21 @@
+{
+  // The Cloudflare Worker that serves the site. Cloudflare runs
+  // `npx wrangler deploy` on every push to main, and wrangler runs the build
+  // below first. The name must match the Worker's name in the dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shadow-of-the-dragon-queen",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "bash tools/build.sh" },
+  "assets": {
+    // Only dist/ is published. Never point this at the repo root: that would
+    // put _dm/ on the public site.
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Serve each file at its own path. The default drops ".html" from every
+    // address, which the search page depends on.
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "observability": { "enabled": true }
+}

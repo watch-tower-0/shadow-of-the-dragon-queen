@@ -3,14 +3,24 @@
 The player-facing companion site. Structure, stylesheets and interaction are
 ported from the Caelestis site and re-skinned in crimson and bronze.
 
-## One-time setup
+## Hosting
 
-Search is built by a GitHub Action, so Pages has to publish from the Action:
+A Cloudflare Worker, `shadow-of-the-dragon-queen`, serves the site. Every
+push to `main` deploys it. The setup follows the Caelestis site.
 
-**Repo > Settings > Pages > Build and deployment > Source > "GitHub Actions"**
+| File | What it does |
+|---|---|
+| `wrangler.jsonc` | The Worker's settings. Runs the build, publishes `dist/` only |
+| `tools/build.sh` | The deploy build: copies the served files into `dist/`, stops if a DM or process file got in, builds the search index |
+| `worker/index.js` | Makes folder addresses work (`/quests/`) |
 
-Until that is switched, everything works except the search page, which says
-its index is not available yet.
+In the Cloudflare dashboard, the build command stays empty and the deploy
+command is `npx wrangler deploy`. The site's address is set there too
+(Settings > Domains & Routes).
+
+GitHub Pages still publishes the same build until the Cloudflare address is
+in use. To retire it, delete `.github/workflows/deploy.yml` and unpublish the
+site in the repo's Settings > Pages.
 
 ## Layout
 
@@ -48,8 +58,8 @@ Old addresses redirect: the brief and full account pages, `command-post/`,
 python3 _build/build.py
 ```
 
-The pages are static and committed. Nothing runs the build on deploy; the
-Action only builds the search index and publishes. A page can be hand-edited,
+The pages are static and committed. Nothing runs `build.py` on deploy;
+`tools/build.sh` only copies them and builds the search index. A page can be hand-edited,
 but the next build overwrites it, so put the change in the data instead.
 
 ## Adding a session
@@ -96,8 +106,8 @@ lives in the `TOKENS` block of the port script.
 ## DM side
 
 `_dm/` holds DM-only notes. It lives in the repo and is left out of the
-published site: the deploy removes it, and the leading underscore keeps a
-branch-based Pages build from serving it. The repo is public, so the folder
+published site: `tools/build.sh` skips it, and stops the deploy if any of it
+gets through. The repo is public, so the folder
 is still readable on GitHub. Nothing in `_dm/` is used by the build.
 
 This guide is left out of the published site as well, because it says where
@@ -106,16 +116,10 @@ the DM notes are.
 ## Checking a change locally
 
 ```
-python3 -m http.server 8000        # from the folder ABOVE the repo
-# open http://localhost:8000/shadow-of-the-dragon-queen/
-
-# search, same command the Action runs:
-npx -y pagefind --site . \
-  --glob "{unexpected-journeys/journey-*.html,unexpected-journeys/index.html,road-so-far/*.html,quests/*.html,the-embers/*.html,dossiers/*.html,atlas/*.html,armory/*.html,war-intel/*.html}" \
-  --exclude-selectors "[data-pagefind-ignore], nav, footer"
+npx wrangler dev        # builds dist/, search included, and serves it
 ```
 
-`pagefind/` is git-ignored. The Action rebuilds it on every push.
+`dist/` is git-ignored. The deploy rebuilds it on every push.
 
 ## The guest pages
 
